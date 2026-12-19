@@ -39,7 +39,6 @@ func handleDBQueryTool(ctx context.Context,request mcp.CallToolRequest,
 func executeDBQuery(query string) (*mcp.CallToolResult, error) {
 	// Open database connection
 	connStr := viper.GetString("DB_CONN_STRING")
-    fmt.Print(connStr)
 	db, err := sql.Open("postgres", connStr)
 	if err != nil {
 		return nil, fmt.Errorf("could not open database: %v", err)

@@ -1,75 +1,60 @@
-# DBtoolReader
+# pgbridge-mcp
 
-DBtoolReader is a PostgreSQL database tool that provides a server interface for executing database queries and retrieving schema information. It's built using Go and integrates with the MCP (Model Context Protocol) server framework which make it usable with any LLM and LLM System.
+An MCP (Model Context Protocol) server in Go that connects an LLM to a PostgreSQL database. It gives the model two tools: run a SQL query, and read the database schema.
 
-## Features
+## Tools
 
-- Execute PostgreSQL database queries
-- Retrieve database schema information
-- Stdio-based server interface
-- Built on the MCP-Go framework
+| Tool | Input | What it does |
+|---|---|---|
+| `dbquery` | `query` (string) | Runs the SQL query and returns the result |
+| `getschema` | none | Returns the schema of the connected database |
 
-## Prerequisites
+The server talks over stdio, so any MCP client (Claude Desktop, Claude Code, Cursor and others) can launch it.
 
-- Go 1.16 or higher
-- PostgreSQL database
-- Access credentials for your PostgreSQL database
+## Requirements
 
-## Installation
+- Go 1.24 or newer
+- A PostgreSQL database you can connect to
 
-1. Clone the repository:
-```bash
-git clone [repository-url]
-cd DBtoolReader
-```
-
-2. Install dependencies:
-```bash
-go mod download
-```
-
-3. Build the project:
-```bash
-go build -o dbtoolreader
-```
-
-## Usage
-
-The tool provides two main functionalities:
-
-1. Database Query Tool: Execute queries against your PostgreSQL database
-2. Schema Tool: Retrieve schema information from your PostgreSQL database
-
-The server communicates through standard input/output, making it suitable for integration with other tools and services.
-
-### Running the Server
+## Build
 
 ```bash
-./dbtoolreader
+git clone https://github.com/JavaPanda30/pgbridge-mcp.git
+cd pgbridge-mcp
+go build -o pgbridge-mcp
 ```
 
-The server will start and listen for commands through stdin/stdout.
+## Configure
 
-## Project Structure
+Set the connection string in the `DB_CONN_STRING` environment variable:
 
-- `main.go` - Entry point of the application
-- `tools/` - Directory containing the core functionality
-  - `dbQueryTool.go` - Implementation of the database query functionality
-  - `getSchemaTool.go` - Implementation of the schema retrieval functionality
+```bash
+export DB_CONN_STRING="postgres://user:password@localhost:5432/mydb?sslmode=disable"
+```
 
-## Dependencies
+## Use with an MCP client
 
-- `github.com/mark3labs/mcp-go` - MCP server framework
-- Other dependencies as listed in `go.mod`
+Example client config:
 
-## Contributing
+```json
+{
+  "mcpServers": {
+    "pgbridge": {
+      "command": "/path/to/pgbridge-mcp",
+      "env": {
+        "DB_CONN_STRING": "postgres://user:password@localhost:5432/mydb?sslmode=disable"
+      }
+    }
+  }
+}
+```
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+`dbquery` runs whatever SQL it is given, so connect it as a read-only database user unless you want the model to be able to change data.
 
-## License
+## Project structure
 
-[Add your license information here]
+- `main.go`: starts the MCP server and registers the tools
+- `tools/dbQueryTool.go`: the `dbquery` tool
+- `tools/getSchemaTool.go`: the `getschema` tool
 
-## Support
-
-For support, please [add contact information or issue tracker details] 
+Built on [mcp-go](https://github.com/mark3labs/mcp-go).

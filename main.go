@@ -6,9 +6,12 @@ import (
 
 	"example.com/tools"
 	"github.com/mark3labs/mcp-go/server"
+	"github.com/spf13/viper"
 )
 
 func main() {
+    viper.AutomaticEnv() // read DB_CONN_STRING from the environment
+
     s := server.NewMCPServer("DB_postgres_server", "1.0.0")
 
     tools.AddDBQueryTool(s)
