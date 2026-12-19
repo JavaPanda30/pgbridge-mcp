@@ -1,6 +1,6 @@
 # DBtoolReader
 
-DBtoolReader is a PostgreSQL database tool that provides a server interface for executing database queries and retrieving schema information. It's built using Go and integrates with the MCP (Model-Controller-Protocol) server framework which make it usable with any LLM and LLM System.
+DBtoolReader is a PostgreSQL database tool that provides a server interface for executing database queries and retrieving schema information. It's built using Go and integrates with the MCP (Model Context Protocol) server framework which make it usable with any LLM and LLM System.
 
 ## Features
 
